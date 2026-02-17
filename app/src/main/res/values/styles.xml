@@ -1,0 +1,16 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!-- Use for instructional TextViews: full opacity, visible in light and dark mode -->
+    <style name="Widget.AcademicReminder.TextView.Instructional" parent="android:Widget.TextView">
+        <item name="android:enabled">true</item>
+        <item name="android:alpha">1</item>
+        <item name="android:textColor">?attr/colorOnBackground</item>
+    </style>
+    <!-- Use for MaterialButton: full opacity text, no disabled alpha reliance -->
+    <style name="Widget.AcademicReminder.Button" parent="Widget.Material3.Button" />
+    <style name="Widget.AcademicReminder.Button.FullOpacity" parent="Widget.Material3.Button">
+        <item name="android:enabled">true</item>
+        <item name="android:alpha">1</item>
+        <item name="android:textColor">?attr/colorOnPrimary</item>
+    </style>
+</resources>
