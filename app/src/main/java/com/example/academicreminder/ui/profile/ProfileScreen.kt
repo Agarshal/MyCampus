@@ -132,63 +132,42 @@ fun ProfileScreen(
 
             Spacer(modifier = Modifier.height(24.dp))
 
-            AnimatedVisibility(
-                visible = !isEditing,
-                enter = fadeIn(animationSpec = tween(300, easing = FastOutSlowInEasing)) +
-                        slideInVertically(
-                            initialOffsetY = { it / 2 },
-                            animationSpec = spring(
-                                dampingRatio = Spring.DampingRatioMediumBouncy,
-                                stiffness = Spring.StiffnessLow
-                            )
-                        ),
-                exit = fadeOut(animationSpec = tween(200, easing = FastOutLinearInEasing)) +
-                        slideOutVertically(
-                            targetOffsetY = { -it / 2 },
-                            animationSpec = tween(200)
-                        )
-            ) {
-                // View mode
-                ProfileItem(label = "Name", value = profile?.name ?: user.name)
-                Spacer(modifier = Modifier.height(16.dp))
-                ProfileItem(label = "Email", value = profile?.email ?: user.email)
-                Spacer(modifier = Modifier.height(16.dp))
-                ProfileItem(label = "Role", value = user.role.replaceFirstChar { it.uppercase() })
-                Spacer(modifier = Modifier.height(16.dp))
-
-                profile?.let { p ->
-                    ProfileItem(label = "Department", value = p.department)
-                    Spacer(modifier = Modifier.height(16.dp))
-
-                    if (isStudent) {
-                        ProfileItem(label = "Year", value = p.year)
+            AnimatedContent(
+                targetState = isEditing,
+                transitionSpec = {
+                    fadeIn(animationSpec = tween(300, easing = FastOutSlowInEasing)) togetherWith
+                            fadeOut(animationSpec = tween(200, easing = FastOutLinearInEasing))
+                },
+                label = "profileContent"
+            ) { editing ->
+                if (!editing) {
+                    // View mode
+                    Column(modifier = Modifier.fillMaxWidth()) {
+                        ProfileItem(label = "Name", value = profile?.name ?: user.name)
                         Spacer(modifier = Modifier.height(16.dp))
-                        ProfileItem(label = "Semester", value = p.semester)
+                        ProfileItem(label = "Email", value = profile?.email ?: user.email)
                         Spacer(modifier = Modifier.height(16.dp))
+                        ProfileItem(label = "Role", value = user.role.replaceFirstChar { it.uppercase() })
+                        Spacer(modifier = Modifier.height(16.dp))
+
+                        profile?.let { p ->
+                            ProfileItem(label = "Department", value = p.department)
+                            Spacer(modifier = Modifier.height(16.dp))
+
+                            if (isStudent) {
+                                ProfileItem(label = "Year", value = p.year)
+                                Spacer(modifier = Modifier.height(16.dp))
+                                ProfileItem(label = "Semester", value = p.semester)
+                                Spacer(modifier = Modifier.height(16.dp))
+                            }
+
+                            ProfileItem(label = "Phone Number", value = p.phoneNumber)
+                            Spacer(modifier = Modifier.height(16.dp))
+                        }
                     }
-
-                    ProfileItem(label = "Phone Number", value = p.phoneNumber)
-                    Spacer(modifier = Modifier.height(16.dp))
-                }
-            }
-
-            AnimatedVisibility(
-                visible = isEditing,
-                enter = fadeIn(animationSpec = tween(300, easing = FastOutSlowInEasing)) +
-                        slideInVertically(
-                            initialOffsetY = { it / 2 },
-                            animationSpec = spring(
-                                dampingRatio = Spring.DampingRatioMediumBouncy,
-                                stiffness = Spring.StiffnessLow
-                            )
-                        ),
-                exit = fadeOut(animationSpec = tween(200, easing = FastOutLinearInEasing)) +
-                        slideOutVertically(
-                            targetOffsetY = { -it / 2 },
-                            animationSpec = tween(200)
-                        )
-            ) {
-                // Edit mode
+                } else {
+                    // Edit mode
+                    Column(modifier = Modifier.fillMaxWidth()) {
                 OutlinedTextField(
                     value = name,
                     onValueChange = { name = it },
@@ -406,6 +385,8 @@ fun ProfileScreen(
                         Text(if (isSaving) "Saving…" else "Save")
                     }
                 }
+                    }
+                }
             }
 
             Spacer(modifier = Modifier.weight(1f))
@@ -433,8 +414,9 @@ fun ProfileItem(label: String, value: String) {
             style = MaterialTheme.typography.labelMedium,
             color = MaterialTheme.colorScheme.onSurfaceVariant
         )
+        Spacer(modifier = Modifier.height(4.dp))
         Text(
-            text = value,
+            text = value.ifBlank { "—" },
             style = MaterialTheme.typography.bodyLarge,
             fontWeight = FontWeight.Medium,
             color = MaterialTheme.colorScheme.onSurface
