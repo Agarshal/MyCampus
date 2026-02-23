@@ -42,7 +42,7 @@ fun CalendarScreen(
         factory = CalendarViewModelFactory(role)
     )
 
-    val events by vm.events.collectAsState()
+    val allEvents by vm.events.collectAsState()
     val error by vm.error.collectAsState()
     val context = LocalContext.current
     val scope = rememberCoroutineScope()
@@ -52,17 +52,37 @@ fun CalendarScreen(
     var expandedDate by remember { mutableStateOf<LocalDate?>(null) }
     var dragOffset by remember { mutableStateOf(0f) }
 
+    // Filter events based on role visibility
+    val filteredEvents by remember(allEvents, role) {
+        val normalizedRole = role.lowercase()
+        val effectiveRoles = when (normalizedRole) {
+            "admin" -> listOf("student", "faculty", "admin")
+            else -> listOf(normalizedRole)
+        }
+        mutableStateOf(
+            allEvents.filter { event ->
+                if (event.visibleTo.isEmpty()) {
+                    true
+                } else {
+                    event.visibleTo.any { visRole ->
+                        effectiveRoles.any { eff -> visRole.equals(eff, ignoreCase = true) }
+                    }
+                }
+            }
+        )
+    }
+
     // Reschedule alarms when events are loaded or updated
-    LaunchedEffect(events) {
-        if (events.isNotEmpty()) {
-            AlarmNotificationScheduler.rescheduleAllReminders(context, events)
+    LaunchedEffect(filteredEvents) {
+        if (filteredEvents.isNotEmpty()) {
+            AlarmNotificationScheduler.rescheduleAllReminders(context, filteredEvents)
         }
     }
 
     // Get events for selected date
-    val selectedDateEvents = remember(selectedDate, events) {
+    val selectedDateEvents = remember(selectedDate, filteredEvents) {
         selectedDate?.let { date ->
-            events.filter { event ->
+            filteredEvents.filter { event ->
                 try {
                     LocalDate.parse(event.date) == date
                 } catch (e: Exception) {
@@ -73,9 +93,9 @@ fun CalendarScreen(
     }
 
     // Get upcoming events (next 7 days)
-    val upcomingEvents = remember(events) {
+    val upcomingEvents = remember(filteredEvents) {
         val today = LocalDate.now()
-        events.filter { event ->
+        filteredEvents.filter { event ->
             try {
                 val eventDate = LocalDate.parse(event.date)
                 eventDate.isAfter(today) || eventDate.isEqual(today)
@@ -206,7 +226,7 @@ fun CalendarScreen(
                 elevation = CardDefaults.cardElevation(defaultElevation = 2.dp)
             ) {
                 CalendarGrid(
-                    events = events,
+                    events = filteredEvents,
                     selectedDate = selectedDate,
                     onDateSelected = { date ->
                         selectedDate = date
@@ -356,7 +376,7 @@ fun CalendarScreen(
                         }
                     }
                 }
-            } else if (events.isEmpty() && error == null) {
+            } else if (filteredEvents.isEmpty() && error == null) {
                 Box(
                     modifier = Modifier.fillMaxSize(),
                     contentAlignment = Alignment.Center

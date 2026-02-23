@@ -7,7 +7,6 @@ import com.example.academicreminder.data.EventRepository
 import com.example.academicreminder.model.CalendarEvent
 import com.google.firebase.auth.FirebaseAuth
 import kotlinx.coroutines.flow.StateFlow
-import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.launch
 
 class CalendarViewModel(role: String) : ViewModel() {
@@ -15,18 +14,28 @@ class CalendarViewModel(role: String) : ViewModel() {
     val events: StateFlow<List<CalendarEvent>> = EventRepository.events
     val error: StateFlow<String?> = EventRepository.error
 
-    private val userRole = role
+    // role still used by UI for permissions and labeling
+    val userRole: String = role
 
     init {
-        // CRITICAL: Verify authentication before starting Firestore listener
         val currentUser = FirebaseAuth.getInstance().currentUser
         if (currentUser != null) {
-            Log.d("CalendarViewModel", "User authenticated (${currentUser.uid}), starting event listener")
-            EventRepository.startListening(userRole)
+            Log.d(
+                "CalendarViewModel",
+                "User authenticated (${currentUser.uid}), waiting for token before starting event listener"
+            )
+            currentUser.getIdToken(true)
+                .addOnCompleteListener { task ->
+                    if (FirebaseAuth.getInstance().currentUser != null) {
+                        if (task.isSuccessful) {
+                            Log.d("CalendarViewModel", "Token ready, starting global event listener")
+                        }
+                        EventRepository.startListening()
+                    }
+                }
         } else {
             Log.e("CalendarViewModel", "Cannot start listener: User is not authenticated")
-            // EventRepository will handle the error state
-            EventRepository.startListening(userRole) // Will set error state internally
+            EventRepository.startListening()
         }
     }
 

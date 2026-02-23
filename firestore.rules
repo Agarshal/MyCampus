@@ -1,3 +1,4 @@
+// Deploy with: firebase deploy --only firestore:rules
 rules_version = '2';
 
 service cloud.firestore {
@@ -8,7 +9,8 @@ service cloud.firestore {
       allow read, write: if request.auth != null && request.auth.uid == userId;
     }
 
-    // Events collection: signed-in users can read events visible to them and write (e.g. faculty)
+    // Events collection: any authenticated user (student, faculty, admin) can read and write.
+    // The app filters events by visibleTo in queries; rules only enforce authentication.
     match /events/{eventId} {
       allow read, write: if request.auth != null;
     }

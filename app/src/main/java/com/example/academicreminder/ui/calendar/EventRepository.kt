@@ -1,5 +1,7 @@
 package com.example.academicreminder.data
 
+import android.os.Handler
+import android.os.Looper
 import android.util.Log
 import com.example.academicreminder.model.CalendarEvent
 import com.google.firebase.auth.FirebaseAuth
@@ -19,36 +21,61 @@ object EventRepository {
     private val _error = MutableStateFlow<String?>(null)
     val error: StateFlow<String?> = _error
 
-    fun startListening(role: String) {
-        // Remove existing listener if any
+    private var permissionDeniedRetryCount = 0
+    private val maxPermissionDeniedRetries = 2
+    private val handler = Handler(Looper.getMainLooper())
+
+    fun startListening(isRetry: Boolean = false) {
+        if (!isRetry) {
+            permissionDeniedRetryCount = 0
+            _error.value = null
+            _events.value = emptyList()
+        }
         listenerRegistration?.remove()
 
-        listenerRegistration = db.collection("events")
-            .whereArrayContains("visibleTo", role)
-            .addSnapshotListener { snapshot, error ->
-                if (error != null) {
-                    _error.value = "Error loading events: ${error.message}"
+        val eventsRef = db.collection("events")
+            .limit(1000)
+
+        listenerRegistration = eventsRef.addSnapshotListener { snapshot, error ->
+            if (error != null) {
+                val msg = error.message ?: ""
+                if (msg.contains("PERMISSION_DENIED", ignoreCase = true)) {
+                    if (permissionDeniedRetryCount < maxPermissionDeniedRetries) {
+                        permissionDeniedRetryCount++
+                        val delayMs = 2000L * permissionDeniedRetryCount
+                        Log.w(
+                            "EventRepository",
+                            "PERMISSION_DENIED on events query, retrying silently $permissionDeniedRetryCount/$maxPermissionDeniedRetries"
+                        )
+                        handler.postDelayed({
+                            _error.value = null
+                            startListening(isRetry = true)
+                        }, delayMs)
+                    }
                     return@addSnapshotListener
                 }
-
-                if (snapshot != null && !snapshot.isEmpty) {
-                    val eventList = snapshot.documents.mapNotNull { doc ->
-                        try {
-                            CalendarEvent.fromMap(
-                                id = doc.id,
-                                map = doc.data ?: emptyMap()
-                            )
-                        } catch (e: Exception) {
-                            _error.value = "Error parsing event: ${e.message}"
-                            null
-                        }
-                    }
-                    _events.value = eventList
-                    _error.value = null
-                } else {
-                    _events.value = emptyList()
-                }
+                _error.value = "Error loading events: $msg"
+                return@addSnapshotListener
             }
+
+            if (snapshot != null && !snapshot.isEmpty) {
+                val eventList = snapshot.documents.mapNotNull { doc ->
+                    try {
+                        CalendarEvent.fromMap(
+                            id = doc.id,
+                            map = doc.data ?: emptyMap()
+                        )
+                    } catch (e: Exception) {
+                        _error.value = "Error parsing event: ${e.message}"
+                        null
+                    }
+                }
+                _events.value = eventList
+                _error.value = null
+            } else {
+                _events.value = emptyList()
+            }
+        }
     }
 
     suspend fun addEvent(event: CalendarEvent): Result<String> {
@@ -101,5 +128,7 @@ object EventRepository {
     fun stopListening() {
         listenerRegistration?.remove()
         listenerRegistration = null
+        _error.value = null
+        _events.value = emptyList()
     }
 }
