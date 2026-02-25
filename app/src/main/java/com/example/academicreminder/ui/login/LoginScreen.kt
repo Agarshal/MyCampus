@@ -22,11 +22,13 @@ import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
 import com.example.academicreminder.R
 import com.example.academicreminder.model.User
+import com.example.academicreminder.notifications.FcmTokenManager
 import com.google.android.gms.auth.api.signin.GoogleSignIn
 import com.google.android.gms.auth.api.signin.GoogleSignInOptions
 import com.google.android.gms.common.api.ApiException
 import com.google.firebase.auth.FirebaseAuth
 import com.google.firebase.auth.GoogleAuthProvider
+import com.google.firebase.messaging.FirebaseMessaging
 
 @Composable
 fun LoginScreen(
@@ -87,6 +89,19 @@ fun LoginScreen(
                             errorMessage = "Authentication state error. Please try again."
                             return@addOnCompleteListener
                         }
+
+                        // Fetch and store FCM token for the authenticated user
+                        FirebaseMessaging.getInstance().token
+                            .addOnCompleteListener { task ->
+                                if (!task.isSuccessful) {
+                                    Log.w("LoginScreen", "Fetching FCM registration token failed", task.exception)
+                                    return@addOnCompleteListener
+                                }
+
+                                val token = task.result
+                                Log.d("LoginScreen", "Fetched FCM token after login: $token")
+                                FcmTokenManager.storeCurrentUserToken(token)
+                            }
 
                         onLoginSuccess(
                             User(
