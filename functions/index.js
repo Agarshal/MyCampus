@@ -11,7 +11,7 @@ const db = getFirestore();
 ========================================== */
 
 const EMAIL_USER = "mycampus.reminder@gmail.com";
-const EMAIL_PASS = "kuoygpvousdalmzv"; // your Gmail App Password
+const EMAIL_PASS = "kuoygpvousdalmzv";
 
 const transporter = nodemailer.createTransport({
   service: "gmail",
@@ -46,7 +46,7 @@ exports.checkReminders = onSchedule(
   async () => {
     console.log("Running reminder check...");
 
-    // 🔥 FORCE IST TIME PROPERLY
+    // ✅ IST time logic (UNCHANGED)
     const indiaTime = new Date(
       new Date().toLocaleString("en-US", { timeZone: "Asia/Kolkata" })
     );
@@ -65,16 +65,12 @@ exports.checkReminders = onSchedule(
     console.log("IST Time:", currentHour + ":" + currentMinute);
 
     const eventsSnapshot = await db.collection("events").get();
+    const usersSnapshot = await db.collection("users").get();
 
     for (const doc of eventsSnapshot.docs) {
       const event = doc.data();
 
       if (!event.visibleTo || event.visibleTo.length === 0) continue;
-
-      const usersSnapshot = await db
-        .collection("users")
-        .where("role", "in", event.visibleTo)
-        .get();
 
       /* ====================================
          1️⃣ DAY BEFORE 5 PM REMINDER
@@ -91,7 +87,11 @@ exports.checkReminders = onSchedule(
         for (const userDoc of usersSnapshot.docs) {
           const user = userDoc.data();
 
+          if (!user.role) continue;
+          if (!event.visibleTo.includes(user.role)) continue;
+
           try {
+            // 📧 EMAIL (unchanged)
             await sendEmail(
               user.email,
               `Reminder: ${event.title}`,
@@ -104,6 +104,18 @@ ${event.description}
 
 Don't forget! 🎓`
             );
+
+            // 📲 PUSH (NEW - Added safely)
+            if (user.fcmToken) {
+              await admin.messaging().send({
+                token: user.fcmToken,
+                notification: {
+                  title: "MyCampus Reminder",
+                  body: `${event.title} is tomorrow`,
+                },
+              });
+            }
+
           } catch (e) {
             console.error("Day reminder failed:", e);
           }
@@ -127,7 +139,11 @@ Don't forget! 🎓`
         for (const userDoc of usersSnapshot.docs) {
           const user = userDoc.data();
 
+          if (!user.role) continue;
+          if (!event.visibleTo.includes(user.role)) continue;
+
           try {
+            // 📧 EMAIL (unchanged)
             await sendEmail(
               user.email,
               `Today: ${event.title}`,
@@ -140,6 +156,18 @@ ${event.description}
 
 Best of luck! 🎓`
             );
+
+            // 📲 PUSH (NEW - Added safely)
+            if (user.fcmToken) {
+              await admin.messaging().send({
+                token: user.fcmToken,
+                notification: {
+                  title: "MyCampus Reminder",
+                  body: `${event.title} is today`,
+                },
+              });
+            }
+
           } catch (e) {
             console.error("Morning reminder failed:", e);
           }
