@@ -23,6 +23,8 @@ import androidx.compose.ui.unit.dp
 import com.example.academicreminder.R
 import com.example.academicreminder.model.User
 import com.example.academicreminder.notifications.FcmTokenManager
+import com.example.academicreminder.ui.components.ErrorBanner
+import com.example.academicreminder.ui.components.LoadingOverlay
 import com.google.android.gms.auth.api.signin.GoogleSignIn
 import com.google.android.gms.auth.api.signin.GoogleSignInOptions
 import com.google.android.gms.common.api.ApiException
@@ -121,91 +123,91 @@ fun LoginScreen(
         }
     }
 
-    Column(
+    Box(
         modifier = Modifier
             .fillMaxSize()
             .background(MaterialTheme.colorScheme.background)
-            .padding(24.dp),
-        horizontalAlignment = Alignment.CenterHorizontally,
-        verticalArrangement = Arrangement.Center
+            .padding(20.dp),
+        contentAlignment = Alignment.Center
     ) {
-
-        Text(
-            text = "MyCampus",
-            style = MaterialTheme.typography.headlineLarge,
-            fontWeight = FontWeight.Bold,
-            color = MaterialTheme.colorScheme.onBackground
-        )
-
-        Spacer(modifier = Modifier.height(8.dp))
-
-        Text(
-            text = "Login to continue",
-            style = MaterialTheme.typography.bodyMedium,
-            color = MaterialTheme.colorScheme.onBackground.copy(alpha = 0.9f)
-        )
-
-        Spacer(modifier = Modifier.height(24.dp))
-
-        Row(
+        Card(
             modifier = Modifier.fillMaxWidth(),
-            horizontalArrangement = Arrangement.spacedBy(12.dp, Alignment.CenterHorizontally)
+            shape = RoundedCornerShape(24.dp),
+            colors = CardDefaults.cardColors(
+                containerColor = MaterialTheme.colorScheme.surface
+            ),
+            border = ButtonDefaults.outlinedButtonBorder
         ) {
-            RoleCard(
-                title = "Student",
-                selected = selectedRole == "student",
-                onClick = {
-                    selectedRole = "student"
-                    errorMessage = null
+            Column(
+                modifier = Modifier
+                    .fillMaxWidth()
+                    .padding(20.dp),
+                horizontalAlignment = Alignment.CenterHorizontally
+            ) {
+                Text(
+                    text = "MyCampus",
+                    style = MaterialTheme.typography.headlineMedium,
+                    fontWeight = FontWeight.Bold
+                )
+                Spacer(modifier = Modifier.height(6.dp))
+                Text(
+                    text = "Sign in to continue",
+                    style = MaterialTheme.typography.bodyMedium,
+                    color = MaterialTheme.colorScheme.onSurfaceVariant
+                )
+
+                Spacer(modifier = Modifier.height(18.dp))
+                SingleChoiceSegmentedButtonRow(modifier = Modifier.fillMaxWidth()) {
+                    SegmentedButton(
+                        shape = SegmentedButtonDefaults.itemShape(index = 0, count = 2),
+                        onClick = {
+                            selectedRole = "student"
+                            errorMessage = null
+                        },
+                        selected = selectedRole == "student"
+                    ) { Text("Student") }
+                    SegmentedButton(
+                        shape = SegmentedButtonDefaults.itemShape(index = 1, count = 2),
+                        onClick = {
+                            selectedRole = "faculty"
+                            errorMessage = null
+                        },
+                        selected = selectedRole == "faculty"
+                    ) { Text("Faculty") }
                 }
-            )
-            RoleCard(
-                title = "Faculty",
-                selected = selectedRole == "faculty",
-                onClick = {
-                    selectedRole = "faculty"
-                    errorMessage = null
+
+                Spacer(modifier = Modifier.height(16.dp))
+                Text(
+                    text = "Use Google sign-in. Faculty must use official .edu.in email.",
+                    style = MaterialTheme.typography.bodySmall,
+                    color = MaterialTheme.colorScheme.onSurfaceVariant,
+                    textAlign = TextAlign.Center,
+                    modifier = Modifier.fillMaxWidth()
+                )
+
+                ErrorBanner(
+                    message = errorMessage,
+                    modifier = Modifier.fillMaxWidth()
+                )
+
+                Spacer(modifier = Modifier.height(8.dp))
+                Button(
+                    onClick = {
+                        isLoading = true
+                        googleSignInLauncher.launch(googleSignInClient.signInIntent)
+                    },
+                    modifier = Modifier
+                        .fillMaxWidth()
+                        .height(52.dp),
+                    shape = RoundedCornerShape(14.dp),
+                    enabled = !isLoading
+                ) {
+                    Text("Continue with Google")
                 }
-            )
+            }
         }
 
-        Spacer(modifier = Modifier.height(24.dp))
-
-        // 🔥 THIS TEXT IS NOW FIXED
-        Text(
-            text = "Sign in with your Google account.\nFaculty must choose their official .edu.in email.",
-            style = MaterialTheme.typography.bodySmall,
-            color = MaterialTheme.colorScheme.onBackground,
-            textAlign = TextAlign.Center,
-            modifier = Modifier.fillMaxWidth()
-        )
-
-        Spacer(modifier = Modifier.height(20.dp))
-
-        Button(
-            onClick = {
-                isLoading = true
-                googleSignInLauncher.launch(googleSignInClient.signInIntent)
-            },
-            modifier = Modifier
-                .fillMaxWidth()
-                .height(52.dp),
-            shape = RoundedCornerShape(14.dp),
-            enabled = !isLoading
-        ) {
-            Text(if (isLoading) "Signing in…" else "Continue with Google")
-        }
-
-        errorMessage?.let {
-            Spacer(modifier = Modifier.height(16.dp))
-            Text(
-                text = it,
-                color = MaterialTheme.colorScheme.error,
-                style = MaterialTheme.typography.bodySmall,
-                textAlign = TextAlign.Center,
-                modifier = Modifier.fillMaxWidth()
-            )
-        }
+        LoadingOverlay(isLoading = isLoading)
     }
 }
 

@@ -4,8 +4,10 @@ import androidx.compose.animation.*
 import androidx.compose.animation.core.*
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.*
+import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.text.KeyboardOptions
+import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.ArrowBack
 import androidx.compose.material.icons.filled.ArrowDropDown
@@ -100,7 +102,8 @@ fun ProfileScreen(
             modifier = Modifier
                 .fillMaxSize()
                 .padding(paddingValues)
-                .padding(24.dp),
+                .verticalScroll(rememberScrollState())
+                .padding(20.dp),
             horizontalAlignment = Alignment.CenterHorizontally
         ) {
             // Profile Icon with animation
@@ -143,26 +146,26 @@ fun ProfileScreen(
                 if (!editing) {
                     // View mode
                     Column(modifier = Modifier.fillMaxWidth()) {
-                        ProfileItem(label = "Name", value = profile?.name ?: user.name)
-                        Spacer(modifier = Modifier.height(16.dp))
-                        ProfileItem(label = "Email", value = profile?.email ?: user.email)
-                        Spacer(modifier = Modifier.height(16.dp))
-                        ProfileItem(label = "Role", value = user.role.replaceFirstChar { it.uppercase() })
-                        Spacer(modifier = Modifier.height(16.dp))
+                        ProfileValueCard(label = "Name", value = profile?.name ?: user.name)
+                        Spacer(modifier = Modifier.height(10.dp))
+                        ProfileValueCard(label = "Email", value = profile?.email ?: user.email)
+                        Spacer(modifier = Modifier.height(10.dp))
+                        ProfileValueCard(label = "Role", value = user.role.replaceFirstChar { it.uppercase() })
+                        Spacer(modifier = Modifier.height(10.dp))
 
                         profile?.let { p ->
-                            ProfileItem(label = "Department", value = p.department)
-                            Spacer(modifier = Modifier.height(16.dp))
+                            ProfileValueCard(label = "Department", value = p.department)
+                            Spacer(modifier = Modifier.height(10.dp))
 
                             if (isStudent) {
-                                ProfileItem(label = "Year", value = p.year)
-                                Spacer(modifier = Modifier.height(16.dp))
-                                ProfileItem(label = "Semester", value = p.semester)
-                                Spacer(modifier = Modifier.height(16.dp))
+                                ProfileValueCard(label = "Year", value = p.year)
+                                Spacer(modifier = Modifier.height(10.dp))
+                                ProfileValueCard(label = "Semester", value = p.semester)
+                                Spacer(modifier = Modifier.height(10.dp))
                             }
 
-                            ProfileItem(label = "Phone Number", value = p.phoneNumber)
-                            Spacer(modifier = Modifier.height(16.dp))
+                            ProfileValueCard(label = "Phone Number", value = p.phoneNumber)
+                            Spacer(modifier = Modifier.height(10.dp))
                         }
                     }
                 } else {
@@ -197,101 +200,44 @@ fun ProfileScreen(
                 )
                 Spacer(modifier = Modifier.height(12.dp))
 
-                Box(modifier = Modifier.fillMaxWidth()) {
-                    OutlinedTextField(
-                        value = department,
-                        onValueChange = {},
-                        modifier = Modifier.fillMaxWidth(),
-                        label = { Text("Department") },
-                        readOnly = true,
-                        singleLine = true,
-                        trailingIcon = { Icon(Icons.Default.ArrowDropDown, contentDescription = "Open") }
-                    )
-                    Box(
-                        modifier = Modifier
-                            .matchParentSize()
-                            .clickable { deptExpanded = true }
-                    )
-                    DropdownMenu(
-                        expanded = deptExpanded,
-                        onDismissRequest = { deptExpanded = false }
-                    ) {
-                        departmentOptions.forEach { option ->
-                            DropdownMenuItem(
-                                text = { Text(option) },
-                                onClick = {
-                                    department = option
-                                    deptExpanded = false
-                                }
-                            )
-                        }
+                ProfileDropdownField(
+                    label = "Department",
+                    value = department,
+                    expanded = deptExpanded,
+                    options = departmentOptions,
+                    onExpandedChange = { deptExpanded = it },
+                    onValueSelected = {
+                        department = it
+                        deptExpanded = false
                     }
-                }
+                )
 
                 if (isStudent) {
                     Spacer(modifier = Modifier.height(12.dp))
-                    Box(modifier = Modifier.fillMaxWidth()) {
-                        OutlinedTextField(
-                            value = year,
-                            onValueChange = {},
-                            modifier = Modifier.fillMaxWidth(),
-                            label = { Text("Year") },
-                            readOnly = true,
-                            singleLine = true,
-                            trailingIcon = { Icon(Icons.Default.ArrowDropDown, contentDescription = "Open") }
-                        )
-                        Box(
-                            modifier = Modifier
-                                .matchParentSize()
-                                .clickable { yearExpanded = true }
-                        )
-                        DropdownMenu(
-                            expanded = yearExpanded,
-                            onDismissRequest = { yearExpanded = false }
-                        ) {
-                            yearOptions.forEach { option ->
-                                DropdownMenuItem(
-                                    text = { Text(option) },
-                                    onClick = {
-                                        year = option
-                                        yearExpanded = false
-                                    }
-                                )
-                            }
+                    ProfileDropdownField(
+                        label = "Year",
+                        value = year,
+                        expanded = yearExpanded,
+                        options = yearOptions,
+                        onExpandedChange = { yearExpanded = it },
+                        onValueSelected = {
+                            year = it
+                            yearExpanded = false
                         }
-                    }
+                    )
 
                     Spacer(modifier = Modifier.height(12.dp))
-                    Box(modifier = Modifier.fillMaxWidth()) {
-                        OutlinedTextField(
-                            value = semester,
-                            onValueChange = {},
-                            modifier = Modifier.fillMaxWidth(),
-                            label = { Text("Semester") },
-                            readOnly = true,
-                            singleLine = true,
-                            trailingIcon = { Icon(Icons.Default.ArrowDropDown, contentDescription = "Open") }
-                        )
-                        Box(
-                            modifier = Modifier
-                                .matchParentSize()
-                                .clickable { semExpanded = true }
-                        )
-                        DropdownMenu(
-                            expanded = semExpanded,
-                            onDismissRequest = { semExpanded = false }
-                        ) {
-                            semesterOptions.forEach { option ->
-                                DropdownMenuItem(
-                                    text = { Text(option) },
-                                    onClick = {
-                                        semester = option
-                                        semExpanded = false
-                                    }
-                                )
-                            }
+                    ProfileDropdownField(
+                        label = "Semester",
+                        value = semester,
+                        expanded = semExpanded,
+                        options = semesterOptions,
+                        onExpandedChange = { semExpanded = it },
+                        onValueSelected = {
+                            semester = it
+                            semExpanded = false
                         }
-                    }
+                    )
                 }
 
                 AnimatedVisibility(
@@ -407,20 +353,69 @@ fun ProfileScreen(
 }
 
 @Composable
-fun ProfileItem(label: String, value: String) {
-    Column(modifier = Modifier.fillMaxWidth()) {
-        Text(
-            text = label,
-            style = MaterialTheme.typography.labelMedium,
-            color = MaterialTheme.colorScheme.onSurfaceVariant
+fun ProfileValueCard(label: String, value: String) {
+    Card(
+        modifier = Modifier.fillMaxWidth(),
+        colors = CardDefaults.cardColors(
+            containerColor = MaterialTheme.colorScheme.surfaceVariant.copy(alpha = 0.45f)
         )
-        Spacer(modifier = Modifier.height(4.dp))
-        Text(
-            text = value.ifBlank { "—" },
-            style = MaterialTheme.typography.bodyLarge,
-            fontWeight = FontWeight.Medium,
-            color = MaterialTheme.colorScheme.onSurface
+    ) {
+        ListItem(
+            headlineContent = {
+                Text(
+                    text = value.ifBlank { "—" },
+                    style = MaterialTheme.typography.bodyLarge,
+                    fontWeight = FontWeight.Medium
+                )
+            },
+            supportingContent = {
+                Text(
+                    text = label,
+                    style = MaterialTheme.typography.labelMedium,
+                    color = MaterialTheme.colorScheme.onSurfaceVariant
+                )
+            }
         )
-        Divider(modifier = Modifier.padding(top = 8.dp))
+    }
+}
+
+@OptIn(ExperimentalMaterial3Api::class)
+@Composable
+private fun ProfileDropdownField(
+    label: String,
+    value: String,
+    expanded: Boolean,
+    options: List<String>,
+    onExpandedChange: (Boolean) -> Unit,
+    onValueSelected: (String) -> Unit
+) {
+    ExposedDropdownMenuBox(
+        expanded = expanded,
+        onExpandedChange = onExpandedChange
+    ) {
+        OutlinedTextField(
+            value = value,
+            onValueChange = {},
+            modifier = Modifier
+                .fillMaxWidth()
+                .menuAnchor(),
+            label = { Text(label) },
+            readOnly = true,
+            singleLine = true,
+            trailingIcon = {
+                ExposedDropdownMenuDefaults.TrailingIcon(expanded = expanded)
+            }
+        )
+        ExposedDropdownMenu(
+            expanded = expanded,
+            onDismissRequest = { onExpandedChange(false) }
+        ) {
+            options.forEach { option ->
+                DropdownMenuItem(
+                    text = { Text(option) },
+                    onClick = { onValueSelected(option) }
+                )
+            }
+        }
     }
 }
