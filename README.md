@@ -2,18 +2,11 @@
 
 **A centralized Android application that helps students and faculty stay updated with academic events through automated email and push notifications.**
 
-\<p align="center">
-&#x20; \<img src="screenshots/mycampus-banner.png" alt="MyCampus Banner" width="100%"/>
-\</p>
-
-\<p align="center">
-&#x20; \<img src="[https://img.shields.io/badge/Platform-Android-green?logo=android](https://img.shields.io/badge/Platform-Android-green?logo=android)" />
-&#x20; \<img src="[https://img.shields.io/badge/Language-Kotlin-purple?logo=kotlin](https://img.shields.io/badge/Language-Kotlin-purple?logo=kotlin)" />
-&#x20; \<img src="[https://img.shields.io/badge/Backend-Node.js-green?logo=node.js](https://img.shields.io/badge/Backend-Node.js-green?logo=node.js)" />
-&#x20; \<img src="[https://img.shields.io/badge/Database-Firebase%20Firestore-orange?logo=firebase](https://img.shields.io/badge/Database-Firebase%20Firestore-orange?logo=firebase)" />
-&#x20; \<img src="[https://img.shields.io/badge/Notifications-FCM-blue?logo=firebase](https://img.shields.io/badge/Notifications-FCM-blue?logo=firebase)" />
-&#x20; \<img src="[https://img.shields.io/badge/Status-Active-success](https://img.shields.io/badge/Status-Active-success)" />
-\</p>
+![Platform](https://img.shields.io/badge/Platform-Android-green?logo=android)
+![Language](https://img.shields.io/badge/Language-Kotlin-purple?logo=kotlin)
+![Backend](https://img.shields.io/badge/Backend-Node.js-green?logo=node.js)
+![Database](https://img.shields.io/badge/Database-Firebase-orange?logo=firebase)
+![Notifications](https://img.shields.io/badge/Notifications-FCM-blue?logo=firebase)
 
 ---
 
@@ -34,22 +27,25 @@ The application integrates Firebase services with a Node.js backend to automate 
 - Implement role-based event visibility for students and faculty.
 - Deliver notifications through email and mobile push notifications.
 - Reduce manual communication and missed academic deadlines.
+- Improve communication between students and faculty.
+
+---
 
 ## ✨ Key Features
 
 ### 🔐 1. User Authentication
 
-- User login and authentication using Firebase.
+- User authentication using Firebase Authentication.
 - Separate user roles for Students and Faculty.
 - User profile management.
-- Role information stored in Cloud Firestore.
+- User information and role storage in Cloud Firestore.
 
 ### 📅 2. Academic Event Management
 
 - Calendar-based event visualization.
 - View upcoming academic events.
 - Display event titles, descriptions, dates, and categories.
-- Faculty can manage academic events.
+- Event management functionality.
 - Track event completion status.
 
 ### 👥 3. Role-Based Event Visibility
@@ -58,13 +54,13 @@ The application implements role-based event distribution.
 
 Each event contains a `visibleTo` field that determines which users can access the event.
 
-| Event Type    | Target Users              |
-| ------------- | ------------------------- |
-| Student-only  | Students                  |
-| Faculty-only  | Faculty                   |
-| Common events | Both Students and Faculty |
+| Event Type | Target Users |
+|---|---|
+| Student-only | Students |
+| Faculty-only | Faculty |
+| Common events | Students and Faculty |
 
-This ensures users receive relevant academic information without unnecessary notifications.
+This ensures that users receive relevant academic information based on their roles.
 
 ### 📧 4. Automated Email Reminders
 
@@ -72,10 +68,10 @@ Integrated Nodemailer with Gmail SMTP to deliver automated email reminders.
 
 **Reminder Schedule (IST):**
 
-| Reminder            | Scheduled Time | Purpose                             |
-| ------------------- | -------------- | ----------------------------------- |
-| Day-before reminder | 5:00 PM        | Notify users about tomorrow's event |
-| Event-day reminder  | 8:00 AM        | Notify users about today's event    |
+| Reminder | Scheduled Time | Purpose |
+|---|---|---|
+| Day-before reminder | 5:00 PM | Notify users about tomorrow's event |
+| Event-day reminder | 8:00 AM | Notify users about today's event |
 
 The backend automatically checks upcoming events and sends reminders to eligible users.
 
@@ -86,7 +82,7 @@ Integrated Firebase Cloud Messaging (FCM) to deliver push notifications directly
 Features include:
 
 - Device-specific FCM token generation.
-- Token storage in Firebase.
+- FCM token storage in Firebase.
 - Automated push notification delivery.
 - Foreground notification handling.
 - Android notification channels.
@@ -99,9 +95,9 @@ Firebase Cloud Functions handles scheduled reminder processing.
 - Node.js-based backend.
 - Scheduled execution every five minutes.
 - Timezone-aware scheduling using Asia/Kolkata.
-- Automatic event checking.
+- Automatic academic event checking.
 - Role-based recipient filtering.
-- Reminder status tracking to prevent repeated notifications.
+- Reminder status tracking to prevent duplicate processing.
 
 ---
 
@@ -110,36 +106,36 @@ Firebase Cloud Functions handles scheduled reminder processing.
 The application follows a cloud-based architecture.
 
 ```text
-              ┌──────────────────────┐
-              │    Android App       │
-              │    Kotlin / XML      │
-              └──────────┬───────────┘
-                         │
-             ┌───────────┴───────────┐
-             │                      │
-             ▼                      ▼
-    ┌─────────────────┐    ┌─────────────────┐
-    │ Firebase Auth   │    │ Cloud Firestore │
-    │ Authentication  │    │ User & Events   │
-    └─────────────────┘    └────────┬────────┘
-                                    │
-                                    ▼
-                         ┌────────────────────┐
-                         │ Firebase Cloud     │
-                         │ Functions          │
-                         │ Node.js            │
-                         └─────────┬──────────┘
-                                   │
-                     ┌─────────────┴─────────────┐
-                     │                           │
-                     ▼                           ▼
-            ┌─────────────────┐        ┌─────────────────┐
-            │ Email Service   │        │ Firebase Cloud  │
-            │ Nodemailer      │        │ Messaging (FCM) │
-            └────────┬────────┘        └────────┬────────┘
-                     │                          │
-                     ▼                          ▼
-               Email Users                 Mobile Users
+                 ┌──────────────────────┐
+                 │     Android App      │
+                 │     Kotlin / XML     │
+                 └──────────┬───────────┘
+                            │
+               ┌────────────┴────────────┐
+               │                         │
+               ▼                         ▼
+      ┌─────────────────┐       ┌─────────────────┐
+      │ Firebase Auth   │       │ Cloud Firestore │
+      │ Authentication  │       │ Users & Events  │
+      └─────────────────┘       └────────┬────────┘
+                                         │
+                                         ▼
+                              ┌────────────────────┐
+                              │ Firebase Cloud     │
+                              │ Functions          │
+                              │     Node.js        │
+                              └─────────┬──────────┘
+                                        │
+                          ┌─────────────┴─────────────┐
+                          │                           │
+                          ▼                           ▼
+                 ┌─────────────────┐        ┌─────────────────┐
+                 │ Email Service   │        │ Firebase Cloud  │
+                 │ Nodemailer      │        │ Messaging (FCM) │
+                 └────────┬────────┘        └────────┬────────┘
+                          │                          │
+                          ▼                          ▼
+                     Email Users                Mobile Users
 ```
 
 ### Architecture Explanation
@@ -156,20 +152,20 @@ The application follows a cloud-based architecture.
 
 ## 🛠️ Technology Stack
 
-| Category             | Technologies                         |
-| -------------------- | ------------------------------------ |
-| Frontend             | Android Development, Kotlin          |
-| UI                   | XML Layouts, Material Design         |
-| Authentication       | Firebase Authentication              |
-| Database             | Cloud Firestore                      |
-| Backend              | Node.js                              |
-| Serverless Computing | Firebase Cloud Functions             |
-| Email Service        | Nodemailer, Gmail SMTP               |
-| Push Notifications   | Firebase Cloud Messaging             |
-| Scheduling           | Firebase Scheduler / Cloud Scheduler |
-| IDE                  | Android Studio                       |
-| Backend Tools        | Visual Studio Code, Firebase CLI     |
-| Version Control      | Git, GitHub                          |
+| Category | Technologies |
+|---|---|
+| Frontend | Android Development, Kotlin |
+| UI | XML Layouts, Material Design |
+| Authentication | Firebase Authentication |
+| Database | Cloud Firestore |
+| Backend | Node.js |
+| Serverless Computing | Firebase Cloud Functions |
+| Email Service | Nodemailer, Gmail SMTP |
+| Push Notifications | Firebase Cloud Messaging |
+| Scheduling | Firebase Scheduler / Cloud Scheduler |
+| IDE | Android Studio |
+| Backend Tools | Visual Studio Code, Firebase CLI |
+| Version Control | Git, GitHub |
 
 ---
 
@@ -179,36 +175,36 @@ The application primarily uses two Firestore collections.
 
 ### 1. Users Collection
 
-Collection: `users`
+**Collection:** `users`
 
-| Field       | Description               |
-| ----------- | ------------------------- |
-| userId      | Unique user identifier    |
-| name        | User's name               |
-| email       | User's email address      |
-| phoneNumber | Contact number            |
-| department  | Academic department       |
-| year        | Academic year             |
-| semester    | Current semester          |
-| role        | Student or Faculty        |
-| fcmToken    | Device notification token |
+| Field | Description |
+|---|---|
+| userId | Unique user identifier |
+| name | User's name |
+| email | User's email address |
+| phoneNumber | Contact number |
+| department | Academic department |
+| year | Academic year |
+| semester | Current semester |
+| role | Student or Faculty |
+| fcmToken | Device notification token |
 
 ### 2. Events Collection
 
-Collection: `events`
+**Collection:** `events`
 
-| Field               | Description                 |
-| ------------------- | --------------------------- |
-| title               | Event title                 |
-| description         | Event description           |
-| date                | Event date (yyyy-MM-dd)     |
-| category            | Event category              |
-| visibleTo           | List of eligible user roles |
-| isCompleted         | Event completion status     |
-| dayReminderSent     | Day-before reminder status  |
-| morningReminderSent | Event-day reminder status   |
+| Field | Description |
+|---|---|
+| title | Event title |
+| description | Event description |
+| date | Event date (yyyy-MM-dd) |
+| category | Event category |
+| visibleTo | List of eligible user roles |
+| isCompleted | Event completion status |
+| dayReminderSent | Day-before reminder status |
+| morningReminderSent | Event-day reminder status |
 
-The reminder status fields help prevent duplicate notifications during scheduled executions.
+The reminder status fields help prevent repeated notifications during scheduled executions.
 
 ---
 
@@ -226,24 +222,26 @@ The backend uses Firebase Cloud Functions with a scheduled trigger.
 6. It sends email and push notifications.
 7. It updates the reminder status to avoid repeated processing.
 
-**Scheduled reminders:**
+**Scheduled Reminders:**
 
-- 5:00 PM IST – Day-before reminder.
-- 8:00 AM IST – Event-day reminder.
+- 🕔 5:00 PM IST – Day-before reminder.
+- 🕗 8:00 AM IST – Event-day reminder.
 
 ---
 
 ## 📱 Application Screenshots
 
-Add your actual application screenshots inside the `screenshots/` directory.
+The following directory can be used to showcase the application's interface.
 
-| Login Screen              | Calendar Screen              |
-| ------------------------- | ---------------------------- |
-| Add login screenshot here | Add calendar screenshot here |
+Create a folder named `screenshots` in the repository and add your actual application screenshots.
 
-| Event Management          | Push Notification                |
-| ------------------------- | -------------------------------- |
-| Add event screenshot here | Add notification screenshot here |
+| Login Screen | Calendar Screen |
+|---|---|
+| ![Login Screen](screenshots/login.png) | ![Calendar Screen](screenshots/calendar.png) |
+
+| Event Management | Push Notification |
+|---|---|
+| ![Event Management](screenshots/events.png) | ![Push Notification](screenshots/notification.png) |
 
 ---
 
@@ -252,16 +250,16 @@ Add your actual application screenshots inside the `screenshots/` directory.
 ### Prerequisites
 
 - Android Studio
-- JDK compatible with your Android Gradle Plugin
-- Node.js (compatible with your Firebase Functions runtime)
+- JDK compatible with the project's Android Gradle Plugin
+- Node.js compatible with the Firebase Functions runtime
 - Firebase account
 - Firebase CLI
-- Gmail account with an App Password for SMTP, if using Gmail
+- Gmail account with an App Password, if using Gmail SMTP
 
 ### 1. Clone the Repository
 
 ```bash
-git clone https://github.com/YOUR_USERNAME/MyCampus.git
+git clone https://github.com/Agarshal/MyCampus.git
 ```
 
 ```bash
@@ -271,7 +269,7 @@ cd MyCampus
 ### 2. Open in Android Studio
 
 1. Open Android Studio.
-2. Select Open Project.
+2. Select **Open Project**.
 3. Choose the cloned MyCampus directory.
 4. Allow Gradle synchronization to complete.
 
@@ -299,15 +297,19 @@ Install dependencies:
 npm install
 ```
 
-Configure email credentials securely using environment configuration or Firebase Secret Manager. Never commit passwords, API keys, or private credentials to GitHub.
+Configure email credentials securely using environment configuration or Firebase Secret Manager.
+
+**Important:** Never commit Gmail App Passwords, private keys, or other credentials to GitHub.
 
 ### 5. Deploy Cloud Functions
 
-From the project directory:
+From the Firebase project directory:
 
 ```bash
 firebase login
 ```
+
+Deploy the functions:
 
 ```bash
 firebase deploy --only functions
@@ -315,7 +317,10 @@ firebase deploy --only functions
 
 ### 6. Run the Application
 
-Connect an Android device or start an emulator, synchronize Gradle, and run the application from Android Studio.
+1. Connect an Android device or start an emulator.
+2. Synchronize Gradle.
+3. Build the application.
+4. Run MyCampus from Android Studio.
 
 ---
 
@@ -338,10 +343,11 @@ The application has been tested for the following functionalities:
 ## ⚠️ Security Considerations
 
 - Never upload Gmail App Passwords or private credentials.
-- Keep Firebase configuration and deployment secrets appropriately protected.
+- Keep deployment secrets appropriately protected.
 - Configure Firestore Security Rules according to user roles and authorization requirements.
 - Validate user permissions before allowing event modifications.
 - Avoid exposing sensitive user information in public repositories.
+- Review repository files and Git history before making the project public.
 
 ---
 
@@ -359,27 +365,29 @@ The application has been tested for the following functionalities:
 
 ## 🎓 Project Information
 
-| Detail        | Information                                        |
-| ------------- | -------------------------------------------------- |
-| Project Name  | MyCampus – Smart Academic Reminder System          |
-| Domain        | Android Application Development                    |
-| Platform      | Android                                            |
-| Language      | Kotlin                                             |
-| Backend       | Node.js / Firebase Cloud Functions                 |
-| Database      | Firebase Cloud Firestore                           |
-| Institution   | SRM Madurai College for Engineering and Technology |
-| Department    | Artificial Intelligence and Data Science           |
-| Academic Year | 2026–2027                                          |
+| Detail | Information |
+|---|---|
+| Project Name | MyCampus – Smart Academic Reminder System |
+| Domain | Android Application Development |
+| Platform | Android |
+| Language | Kotlin |
+| Backend | Node.js / Firebase Cloud Functions |
+| Database | Firebase Cloud Firestore |
+| Institution | SRM Madurai College for Engineering and Technology |
+| Department | Artificial Intelligence and Data Science |
+| Academic Year | 2026–2027 |
 
 ---
 
-
----
 
 ## 📄 License
 
-This project is currently maintained as an academic project. Licensing and redistribution permissions should be established before public reuse.
+This project is maintained as an academic project. Licensing and redistribution permissions should be established before public reuse.
 
 ---
 
-\<p align="center">   \<b>MyCampus – Never Miss an Academic Event!\</b>   \<br/>   Built to make academic communication smarter and more efficient. 🎓 \</p>
+<p align="center">
+  <b>MyCampus – Never Miss an Academic Event!</b>
+  <br/>
+  Built to make academic communication smarter and more efficient. 🎓
+</p>
